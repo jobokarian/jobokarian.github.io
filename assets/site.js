@@ -36,21 +36,35 @@
   }
 
   // ---- Photo at the top ----
-  // Picks one of the photos listed in index.html, and not the same one twice in a row.
-  const hero = document.querySelector('.hero[data-photos]');
+  // Shows a random horizontal photo from the photography page, and not the same one twice in a row,
+  // so photos added there join in by themselves. data-focus on a photo there says which part to keep in view.
+  const hero = document.querySelector('.hero[data-photo]');
   if (hero) {
-    const names = hero.dataset.photos.trim().split(/\s+/);
-    let last = null;
-    try { last = localStorage.getItem('hero'); } catch {}
-    const choices = names.filter(name => name !== last);
-    const name = choices[Math.floor(Math.random() * choices.length)] || names[0];
-    try { localStorage.setItem('hero', name); } catch {}
-    const photo = new Image();
-    photo.alt = '';                      // decoration, so screen readers skip it
-    photo.onload = () => photo.classList.add('ready');
-    // Small screens get the smaller file.
-    photo.src = `assets/photos/${name}${matchMedia('(max-width: 700px)').matches ? '-small' : ''}.jpg`;
-    hero.prepend(photo);
+    const base = document.baseURI;       // opening a project changes the page's address, so keep this one
+    const readPhotos = async () => {
+      const reply = await fetch('photography.html');
+      if (!reply.ok) throw new Error(reply.status);
+      const page = new DOMParser().parseFromString(await reply.text(), 'text/html');
+      return [...page.querySelectorAll('.gallery img')];
+    };
+    const show = photos => {
+      const wide = photos.filter(photo => Number(photo.getAttribute('width')) > Number(photo.getAttribute('height')));
+      let last = null;
+      try { last = localStorage.getItem('hero'); } catch {}
+      const choices = wide.filter(photo => photo.getAttribute('src') !== last);
+      const pick = choices[Math.floor(Math.random() * choices.length)] || wide[0];
+      const small = pick ? pick.getAttribute('src') : `assets/photos/${hero.dataset.photo}-small.jpg`;
+      try { localStorage.setItem('hero', small); } catch {}
+      const photo = new Image();
+      photo.alt = '';                    // decoration, so screen readers skip it
+      if (pick?.dataset.focus) photo.style.objectPosition = pick.dataset.focus;
+      photo.onload = () => photo.classList.add('ready');
+      // Small screens get the smaller file.
+      const file = matchMedia('(max-width: 700px)').matches ? small : small.replace(/-small(?=\.\w+$)/, '');
+      photo.src = new URL(file, base).href;
+      hero.prepend(photo);
+    };
+    readPhotos().catch(() => []).then(show);
   }
 
   // ---- Skills drop-down ----
@@ -69,28 +83,20 @@
   const slug = text => text.trim().toLowerCase()
     .replace(/\+/g, ' plus ').replace(/#/g, ' sharp ')
     .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-  const linkTo = (item, page) => {
-    const link = document.createElement('a');
-    link.textContent = item.textContent.trim();
-    link.href = `${page}?skill=${encodeURIComponent(slug(link.textContent))}#projects`;
-    item.replaceChildren(link);
-    return link;
-  };
+  const copies = (button, address) => button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      button.textContent = 'Link copied';
+      setTimeout(() => { button.textContent = 'Copy link'; }, 2000);
+    } catch { button.textContent = address; }
+  });
 
-  // Tags in a project panel lead back to the filtered list; its button copies the project's own address.
+  // The button in a project panel or a blog post copies that page's own address.
   const fillPanel = (panel, page) => {
-    panel.querySelectorAll('.tags li:not(:has(a))').forEach(item => linkTo(item, '../index.html'));
     // YouTube refuses to play in a page opened from disk, so only the link stays there.
     if (location.protocol === 'file:') panel.querySelector('.video')?.remove();
     const copy = panel.querySelector('.copy');
-    copy?.addEventListener('click', async () => {
-      const address = page.querySelector('link[rel=canonical]').href;
-      try {
-        await navigator.clipboard.writeText(address);
-        copy.textContent = 'Link copied';
-        setTimeout(() => { copy.textContent = 'Copy link'; }, 2000);
-      } catch { copy.textContent = address; }
-    });
+    if (copy) copies(copy, page.querySelector('link[rel=canonical]').href);
   };
 
   const cards = [...document.querySelectorAll('.card')];
@@ -100,13 +106,19 @@
     if (panel) {
       const close = () => { location.href = panel.querySelector('.close').href; };
       fillPanel(panel, document);
+      // Going back after a reload changes only the address, so load the page that belongs to it.
+      const here = location.pathname;
+      addEventListener('popstate', () => { if (location.pathname !== here) location.reload(); });
       addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
       document.addEventListener('click', event => { if (!panel.contains(event.target)) close(); });
     }
-    // A blog post has only the copy-link button. Its tags are links already.
+    // A blog post has only the copy-link button.
     const post = document.querySelector('.post');
     if (post) fillPanel(post, document);
   } else {
+    // Opening a project changes the page's address. Full addresses keep photos that load later working.
+    for (const photo of document.querySelectorAll('img[loading=lazy]')) photo.src = photo.src;
+
     const names = new Map();   // slug -> skill name, in the order of the skills section
     const skillItems = [...document.querySelectorAll('.skills li')];
     const cardSkills = new Map(cards.map(card =>
@@ -131,6 +143,28 @@
     makeButton('', 'All');
     names.forEach((name, id) => makeButton(id, name));
 
+    // ---- Skill explanations ----
+    const notes = new Map();   // slug -> its explanation
+    for (const note of document.querySelectorAll('.note')) {
+      const id = slug(note.querySelector('summary').textContent);
+      notes.set(id, note);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'link';
+      button.textContent = 'Copy link';
+      copies(button, `${document.querySelector('link[rel=canonical]').href}?skill=${encodeURIComponent(id)}#projects`);
+      note.append(button);
+    }
+    // One chosen skill has its explanation open. With several, each is a line that opens.
+    const explain = () => {
+      const shown = chosen.filter(id => notes.has(id));
+      notes.forEach((note, id) => {
+        note.hidden = !shown.includes(id);
+        note.open = shown.length === 1;
+      });
+      document.querySelector('.notes').hidden = !shown.length;
+    };
+
     // Any number of skills can be chosen. An entry shows if it has at least one of them.
     let chosen = [];
     const show = ids => {
@@ -149,10 +183,14 @@
         const id = button.dataset.skill;
         button.setAttribute('aria-pressed', id ? chosen.includes(id) : !active);
       }
-      for (const link of document.querySelectorAll('.tags a, a.skill')) {
-        if (chosen.includes(slug(link.dataset.name || link.textContent))) link.setAttribute('aria-current', 'true');
+      for (const link of document.querySelectorAll('a.skill')) {
+        if (chosen.includes(slug(link.dataset.name))) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       }
+      for (const tag of document.querySelectorAll('.card .tags li')) {
+        tag.classList.toggle('chosen', chosen.includes(slug(tag.textContent)));
+      }
+      explain();
       count.textContent = active
         ? `Showing ${shown} of ${cards.length}, tagged ${chosen.map(id => names.get(id)).join(', ').replace(/, (?=[^,]*$)/, ' or ')}`
         : `Showing all ${cards.length}`;
@@ -168,26 +206,27 @@
     };
     // Choosing a skill again takes it off.
     const toggle = id => choose(chosen.includes(id) ? chosen.filter(other => other !== id) : [...chosen, id]);
-    const wire = link => link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;   // allow "open in new tab"
-      event.preventDefault();
-      const id = slug(link.dataset.name || link.textContent);
-      toggle(id);
-      if (chosen.includes(id)) document.getElementById('projects').scrollIntoView();
-    });
-
-    document.querySelectorAll('.tags li').forEach(item => wire(linkTo(item, 'index.html')));
+    // In the skills section, every skill used in an entry is a link that chooses it.
     for (const item of skillItems) {
       const name = item.textContent.trim();
       const n = total(slug(name));
       if (!n) { item.classList.add('skill'); continue; }
-      const link = linkTo(item, 'index.html');
+      const id = slug(name);
+      const link = document.createElement('a');
       link.className = 'skill';
+      link.textContent = name;
       link.dataset.name = name;
+      link.href = `index.html?skill=${encodeURIComponent(id)}#projects`;
+      item.replaceChildren(link);
       const small = document.createElement('small');
       small.textContent = n === 1 ? '1 entry' : `${n} entries`;
       link.append(small);
-      wire(link);
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;   // allow "open in new tab"
+        event.preventDefault();
+        toggle(id);
+        if (chosen.includes(id)) document.getElementById('projects').scrollIntoView();
+      });
     }
     show(new URLSearchParams(location.search).getAll('skill'));
 
@@ -205,8 +244,11 @@
       root.style.overflow = on ? 'hidden' : '';
     };
     let afterClose = null;     // what to do on this page once the panel has closed
+    let place = null;          // how far down this page was when the panel opened
+    let opening = false;
 
     const open = async (address, isNew) => {
+      if (!dialog.open) place = scrollY;
       const reply = await fetch(address);
       if (!reply.ok) throw new Error(reply.status);
       const page = new DOMParser().parseFromString(await reply.text(), 'text/html');
@@ -235,8 +277,10 @@
       const link = event.target.closest('.card h4 a');
       if (!link || location.protocol === 'file:' || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
+      if (opening || dialog.open) return;   // the second click of a double-click
+      opening = true;
       const address = link.href;
-      open(address, true).catch(() => { location.href = address; });
+      open(address, true).catch(() => { location.href = address; }).finally(() => { opening = false; });
     });
     // Removing the player stops the video; opening the panel again loads it fresh.
     dialog.addEventListener('close', () => dialog.querySelector('.video')?.remove());
@@ -253,11 +297,9 @@
       if (link.matches('.close')) { event.preventDefault(); close(); return; }
       const url = new URL(link.href);
       if (url.origin !== location.origin || !url.pathname.endsWith('/index.html')) return;
-      event.preventDefault();             // a skill or a group on the page behind
-      const skill = url.searchParams.get('skill');
+      event.preventDefault();             // a group on the page behind
       close(() => {
-        if (skill) choose([skill]);
-        else if (document.querySelector(url.hash)?.hidden) choose([]);
+        if (document.querySelector(url.hash)?.hidden) choose([]);
         document.querySelector(url.hash)?.scrollIntoView();
       });
     });
@@ -268,7 +310,9 @@
       if (dialog.open) dialog.close();     // the browser may have closed it already on Escape
       hold(false);
       document.title = homeTitle;
-      // Wait until the browser has put the page back where it was, then move on from there.
+      // With a # in the address, the browser can jump to that section instead of back to the card.
+      if (place !== null) { const top = place; place = null; requestAnimationFrame(() => scrollTo({ top, behavior: 'instant' })); }
+      // Wait until the page is back where it was, then move on from there.
       const then = afterClose;
       afterClose = null;
       if (then) requestAnimationFrame(() => requestAnimationFrame(then));

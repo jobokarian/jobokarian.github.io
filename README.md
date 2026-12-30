@@ -5,13 +5,14 @@ Personal portfolio page.
 
 - The main page is `index.html`. Each project or job has its own page in `projects/`, shown as a panel over the main page. Its close button points at its group.
 - The title, date, summary and tags of an entry appear both on its card in `index.html` and on its own page, so change both.
-- Skills: a tag links to a skill by its text, so spell it the same in the skills section, on the card and on the page. The skills section is a drop-down that starts closed; a comment there says how to start it open.
-- Style and scripts: every page links to them with a version, such as `assets/style.css?v=4`. When you change `style.css` or any `.js` file in `assets/`, raise the number everywhere before pushing: replace `?v=4` with `?v=5` in all the `.html` files, including `tools/post.html`, which writes it into new posts. Otherwise visitors can get the new pages with their browser's old style for about 10 minutes.
+- Skills: a skill is matched by its text, so spell it the same in the skills section, on the card and on the page. The skills section is a drop-down that starts closed; a comment there says how to start it open.
+- Skill explanations: choosing a skill also shows its explanation above the projects. Each one is a `<details class="note">` under "Skill explanations" in `index.html`; copy one to add another, and spell the name in its `<summary>` like the tag. A skill without one just filters. Each skill has its own link, such as `index.html?skill=waterjet#projects`.
+- Style and scripts: every page links to them with a version, such as `assets/style.css?v=5`. When you change `style.css` or any `.js` file in `assets/`, raise the number everywhere before pushing: replace `?v=5` with `?v=6` in all the `.html` files, including `tools/post.html`, which writes it into new posts. Otherwise visitors can get the new pages with their browser's old style for about 10 minutes.
 - Photos: put the file in `assets/images/`. A comment in each page shows where to paste the photo and the line to use. On a card, paste this as the first line inside `<article class="card">`:
 
       <div class="photo"><img src="assets/images/my-photo.jpg" alt="Describe the photo"></div>
 
-- Photo at the top: the main page shows a random photo behind the name. The list is `data-photos` near the top of `index.html`; add or remove file names from `assets/photos/` there.
+- Photo at the top: the main page shows a random horizontal photo from `photography.html` behind the name, so new horizontal photos join in by themselves. `data-focus` on a photo there, such as `data-focus="70% 60%"`, says which part to keep in view (across, then down). Without it, the middle is kept.
 
 ## Adding a project
 

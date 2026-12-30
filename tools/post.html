@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Add photos or a post</title>
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=4">
-<script src="../assets/theme.js?v=4"></script>
+<link rel="stylesheet" href="../assets/style.css?v=5">
+<script src="../assets/theme.js?v=5"></script>
 <style>
 .tool{width:min(820px,100% - 40px);margin-inline:auto;padding-block:48px 96px}
 .tool h1{font-size:44px}
@@ -251,7 +251,12 @@ const pick = (form, extra) => {
         get caption() { return $('.caption', row).value.trim(); },
         get alt() { return $('.alt', row).value.trim(); } };
       picked.push(photo);
-      $('.remove', row).addEventListener('click', () => { picked.splice(picked.indexOf(photo), 1); row.remove(); extra?.(picked); });
+      $('.remove', row).addEventListener('click', () => {
+        const n = picked.indexOf(photo);
+        picked.splice(n, 1);
+        row.remove();
+        extra?.(picked, null, n + 1);
+      });
       list.append(row);
       extra?.(picked, photo);
     }
@@ -400,9 +405,9 @@ ${image}
 <meta name="theme-color" content="#141418" media="(prefers-color-scheme: dark)">
 
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/style.css?v=4">
-<script src="../assets/theme.js?v=4"><\/script>
-<script src="../assets/site.js?v=4" defer><\/script>
+<link rel="stylesheet" href="../assets/style.css?v=5">
+<script src="../assets/theme.js?v=5"><\/script>
+<script src="../assets/site.js?v=5" defer><\/script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -452,7 +457,13 @@ ${cover ? `      <div class="photo"><img src="assets/photos/${cover.name}-small.
 
 const field = name => postForm.elements[name];
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
-const postPhotos = pick(postForm, (picked, added) => {
+const postPhotos = pick(postForm, (picked, added, removed) => {
+  if (removed) {   // the photos after it move up one, so their places in the text do too
+    const box = field('body'), before = box.value;
+    box.value = before.replace(/^[ \t]*\[photo (\d+)\][ \t]*(\n\n?|$)/gim, (line, n) =>
+      +n === removed ? '' : +n > removed ? line.replace(n, n - 1) : line);
+    if (box.value !== before) { keep(); say($('.said', postForm), 'The photo places in your text were updated.'); }
+  }
   picked.forEach((photo, n) => {
     let button = $('.place', photo.row);
     if (!button) {

@@ -22,9 +22,9 @@
 <meta name="theme-color" content="#141418" media="(prefers-color-scheme: dark)">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=4">
-<script src="assets/theme.js?v=4"></script>
-<script src="assets/site.js?v=4" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=5">
+<script src="assets/theme.js?v=5"></script>
+<script src="assets/site.js?v=5" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,13 +68,8 @@
 
 <main id="main">
 
-  <!-- Each visit shows one of these photos, picked at random. They are file names from assets/photos, without .jpg.
-       Wide scenery works best, with the subject on the right, since the name is on the left. -->
-  <section class="hero" data-photos="
-    a-curving-trail-above-green-trees-and-a-wide-valley
-    a-lifeguard-tower-on-a-wide-sandy-beach
-    a-pelican-flying-low-over-the-ocean
-    waves-breaking-on-a-rocky-shore">
+  <!-- Each visit shows a random horizontal photo from photography.html. The one named here is used only if that page can't be read. -->
+  <section class="hero" data-photo="waves-breaking-on-a-rocky-shore">
     <div class="wrap">
       <div class="hero-text">
         <h1>Perrin Reynwar</h1>
@@ -109,7 +104,7 @@
       <!-- Closed at first. Write <details class="drop" open> to have it start open. -->
       <details class="drop">
         <summary><h2>Skills</h2> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-        <p class="hint">Choose a skill to see where I used it.</p>
+        <p class="hint">Choose a skill with a count to see how and where I used it.</p>
         <!-- Spell each skill as it appears in the project tags. The links and counts are made for you. -->
         <div class="skills">
           <div>
@@ -160,6 +155,85 @@
       <!-- The filter buttons are made from the tags on the entries below. -->
       <div class="filter" role="group" aria-label="Filter by skill"></div>
       <p class="count" role="status"></p>
+      <!-- Skill explanations. Choosing a skill above shows the one whose name (in summary) is spelled the same.
+           A skill without one here just filters the projects. -->
+      <div class="notes" hidden>
+        <details class="note">
+          <summary>SolidWorks</summary>
+          <p>3D CAD software for designing parts and assemblies.</p>
+          <p><strong>How I used it:</strong> I design parts in it at Dragoon Technology, and designed the SolarCat solar sail structure in it.</p>
+        </details>
+        <details class="note">
+          <summary>Onshape</summary>
+          <p>3D CAD software that runs in a web browser, so a team can share one design.</p>
+          <p><strong>How I used it:</strong> I designed the 3 lb robot’s drivetrain and armor in it.</p>
+        </details>
+        <details class="note">
+          <summary>ANSYS Workbench</summary>
+          <p>Simulation software that shows how a design behaves under loads.</p>
+          <p><strong>How I used it:</strong> I found how far SolarCat’s connecting nodes move under load.</p>
+        </details>
+        <details class="note">
+          <summary>FEA</summary>
+          <p>Finite element analysis estimates how a part bends and where stress builds up.</p>
+          <p><strong>How I used it:</strong> I ran it on SolarCat’s connecting nodes in SolidWorks and ANSYS Workbench.</p>
+        </details>
+        <details class="note">
+          <summary>Wind Tunnel Operation</summary>
+          <p>Blowing air past a model to measure forces such as lift and drag.</p>
+          <p><strong>How I used it:</strong> I operated the Arizona Low Speed Wind Tunnel for autonomous flight control research.</p>
+        </details>
+        <details class="note">
+          <summary>DFMA</summary>
+          <p>Designing parts so they’re cheaper to make and quicker to assemble.</p>
+          <p><strong>How I used it:</strong> It kept both combat robots on budget and quick to repair. I also applied it to sheet metal and molded parts at Dragoon Technology.</p>
+        </details>
+        <details class="note">
+          <summary>GD&amp;T</summary>
+          <p>Geometric dimensioning and tolerancing: drawing symbols that say how much a part’s shape can vary and still work.</p>
+          <p><strong>How I used it:</strong> I used it on the combat robots’ manufacturing drawings to set tolerances and clarify holes. At Dragoon Technology, I used it on the injection molded parts for the manufacturer.</p>
+        </details>
+        <details class="note">
+          <summary>Engineering Drawings</summary>
+          <p>Dimensioned 2D drawings that tell a manufacturer exactly what to make.</p>
+          <p><strong>How I used it:</strong> I made manufacturing drawings for the combat robots. At Dragoon Technology, I made drawings of the injection molded parts for the manufacturer.</p>
+        </details>
+        <details class="note">
+          <summary>HAAS Mill</summary>
+          <p>A computer-controlled machine that cuts parts from solid blocks.</p>
+          <p><strong>How I used it:</strong> I’ve worked with it at Dragoon Technology.</p>
+        </details>
+        <details class="note">
+          <summary>Waterjet</summary>
+          <p>A machine that cuts flat sheet with a high-pressure stream of water.</p>
+          <p><strong>How I used it:</strong> I cut the front wedges for our 30 lb robot, Sunray. I’ve also worked with it at Dragoon Technology.</p>
+        </details>
+        <details class="note">
+          <summary>SLA/SLS Printing</summary>
+          <p>3D printing with liquid resin (SLA) or plastic powder (SLS).</p>
+          <p><strong>How I used it:</strong> SLA resin was tested for the wheel hub I designed for the 30 lb robot. For SolarCat, we planned to make the connecting nodes with SLS, using a carbon-fiber reinforced powder.</p>
+        </details>
+        <details class="note">
+          <summary>FDM Printing</summary>
+          <p>3D printing that builds a part in layers from melted plastic filament.</p>
+          <p><strong>How I used it:</strong> We use it for the armor on both combat robots. I also changed the printed enclosure of my flight tracker to fit its electronics.</p>
+        </details>
+        <details class="note">
+          <summary>Sheet Metal</summary>
+          <p>Parts made by cutting and bending flat metal.</p>
+          <p><strong>How I used it:</strong> I designed enclosures and mounts at Dragoon Technology.</p>
+        </details>
+        <details class="note">
+          <summary>Injection Molding</summary>
+          <p>Forcing melted plastic into a mold to make many copies of a part.</p>
+          <p><strong>How I used it:</strong> I redesigned 3D printed parts for it at Dragoon Technology, and some were used in production.</p>
+        </details>
+        <details class="note">
+          <summary>General Molding</summary>
+          <p>Pouring a liquid material into a mold and letting it set.</p>
+          <p><strong>How I used it:</strong> I molded the combat robots’ wheels from 45A VytaFlex polyurethane.</p>
+        </details>
+      </div>
       <!-- Each group is a club, job or team. Its id is its link, such as index.html#aza -->
 
       <section class="group" id="wildcat-robotics">
@@ -182,7 +256,9 @@
               <li>General Molding</li>
               <li>Onshape</li>
               <li>Engineering Drawings</li>
+              <li>GD&amp;T</li>
               <li>Waterjet</li>
+              <li>SLA/SLS Printing</li>
               <li>FDM Printing</li>
             </ul>
           </article>
@@ -223,6 +299,7 @@
               <li>SolidWorks</li>
               <li>DFMA</li>
               <li>Engineering Drawings</li>
+              <li>GD&amp;T</li>
               <li>HAAS Mill</li>
               <li>Waterjet</li>
               <li>SLA/SLS Printing</li>
