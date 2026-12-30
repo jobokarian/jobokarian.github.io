@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Metadata for search engines and share previews. -->
+<title>Flight tracker | Perrin Reynwar</title>
+<meta name="description" content="A desktop flight tracker that shows live aircraft on a round, radar-style touch display, built from the open-source FlightScnr Pi design.">
+<link rel="canonical" href="https://jobokarian.github.io/projects/flight-tracker.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Perrin Reynwar">
+<meta property="og:title" content="Flight tracker | Perrin Reynwar">
+<meta property="og:description" content="A desktop flight tracker that shows live aircraft on a round, radar-style touch display, built from the open-source FlightScnr Pi design.">
+<meta property="og:url" content="https://jobokarian.github.io/projects/flight-tracker.html">
+<meta property="og:image" content="https://jobokarian.github.io/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words Perrin Reynwar, Mechanical engineering portfolio, on a blue-purple background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141418" media="(prefers-color-scheme: dark)">
+
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="sub">
+<!-- The main page, shown behind the panel. -->
+<iframe class="behind" src="../index.html#personal-projects" title="Main page" tabindex="-1" aria-hidden="true" inert></iframe>
+
+<main id="main" class="panel">
+  <a class="close" href="../index.html#personal-projects" aria-label="Close and go to the main page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </a>
+  <article>
+    <header class="wrap project-head">
+      <p class="meta"><a href="../index.html#personal-projects">Personal projects</a></p>
+      <h1>Flight tracker</h1>
+      <p class="lead">A desktop flight tracker that shows live aircraft on a round, radar-style touch display, built from the open-source FlightScnr Pi design.</p>
+    </header>
+
+    <div class="wrap">
+      <figure>
+        <div class="photo"><img src="../assets/images/flight-tracker.jpg" alt="The flight tracker on a table: a round screen in a white 3D printed case showing a radar map around Napier, with a small black speaker beside it" width="1600" height="900"></div>
+        <figcaption>The assembled, working flight tracker, centered on Napier, New Zealand</figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap project">
+      <aside class="side" aria-label="Summary">
+        <dl>
+          <div><dt>My role</dt><dd>Built and set up my own unit</dd></div>
+          <div><dt>Dates</dt><dd>December 2026</dd></div>
+          <div><dt>Skills</dt><dd><ul class="tags">
+            <li>FDM Printing</li>
+          </ul></dd></div>
+          <div><dt>Based on</dt><dd><a href="https://github.com/yashmulgaonkar/FlightScnr_Pi">FlightScnr Pi</a> by Yash Mulgaonkar</dd></div>
+        </dl>
+        <button class="copy" type="button">Copy link</button>
+      </aside>
+
+      <div class="story">
+        <section>
+          <h2>What it is</h2>
+          <p>A Raspberry Pi 4 drives a 4-inch round touch display that plots nearby aircraft on a radar screen, using live position data from adsb.fi. Tapping an aircraft opens its flight details.</p>
+          <p>The software and the build guide are the work of Yash Mulgaonkar, who publishes them as the open-source project <a href="https://github.com/yashmulgaonkar/FlightScnr_Pi">FlightScnr Pi</a>. I built my own unit from that design, with small changes to the 3D print and the code.</p>
+        </section>
+
+        <section>
+          <h2>My build</h2>
+          <p>I added a cooling fan, a speaker and a chime that plays when a new plane comes into range. I also changed the enclosure to fit the electronics that were available.</p>
+        </section>
+
+      </div>
+    </div>
+  </article>
+</main>
+</body>
+</html>
