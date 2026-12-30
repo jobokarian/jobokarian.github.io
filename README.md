@@ -6,6 +6,7 @@ Personal portfolio page.
 - The main page is `index.html`. Each project or job has its own page in `projects/`, shown as a panel over the main page. Its close button points at its group.
 - The title, date, summary and tags of an entry appear both on its card in `index.html` and on its own page, so change both.
 - Skills: a tag links to a skill by its text, so spell it the same in the skills section, on the card and on the page.
+- Style and scripts: every page links to them with a version, such as `assets/style.css?v=2`. When you change `style.css` or any `.js` file in `assets/`, raise the number everywhere before pushing: replace `?v=2` with `?v=3` in all the `.html` files, including `tools/post.html`, which writes it into new posts. Otherwise visitors can get the new pages with their browser's old style for about 10 minutes.
 - Photos: put the file in `assets/images/`. A comment in each page shows where to paste the photo and the line to use. On a card, paste this as the first line inside `<article class="card">`:
 
       <div class="photo"><img src="assets/images/my-photo.jpg" alt="Describe the photo"></div>
