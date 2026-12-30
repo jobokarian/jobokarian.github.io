@@ -35,6 +35,35 @@
     });
   }
 
+  // ---- Photo at the top ----
+  // Picks one of the photos listed in index.html, and not the same one twice in a row.
+  const hero = document.querySelector('.hero[data-photos]');
+  if (hero) {
+    const names = hero.dataset.photos.trim().split(/\s+/);
+    let last = null;
+    try { last = localStorage.getItem('hero'); } catch {}
+    const choices = names.filter(name => name !== last);
+    const name = choices[Math.floor(Math.random() * choices.length)] || names[0];
+    try { localStorage.setItem('hero', name); } catch {}
+    const photo = new Image();
+    photo.alt = '';                      // decoration, so screen readers skip it
+    photo.onload = () => photo.classList.add('ready');
+    // Small screens get the smaller file.
+    photo.src = `assets/photos/${name}${matchMedia('(max-width: 700px)').matches ? '-small' : ''}.jpg`;
+    hero.prepend(photo);
+  }
+
+  // ---- Skills drop-down ----
+  // A link to the skills section opens it. It also opens for printing.
+  const drop = document.querySelector('.drop');
+  if (drop) {
+    const openFor = hash => { if (hash === '#skills') drop.open = true; };
+    document.addEventListener('click', event => openFor(event.target.closest('a')?.hash));
+    addEventListener('hashchange', () => openFor(location.hash));
+    addEventListener('beforeprint', () => { drop.open = true; });
+    openFor(location.hash);
+  }
+
   // ---- Skills and tags ----
   // A skill is identified by its text, so a tag must be spelled the same everywhere.
   const slug = text => text.trim().toLowerCase()

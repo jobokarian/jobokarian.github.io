@@ -9,7 +9,7 @@
   --soft:light-dark(#56565f,#adadb8);
   --line:light-dark(#d2d2da,#383842);
   --accent:light-dark(#4338ca,#aaa6ff);
-  --field:light-dark(#3f37bd,#2a2576);   /* large blue/purple areas: hero and contact */
+  --field:light-dark(#3f37bd,#2a2576);   /* large blue/purple area: contact */
   --field-deep:light-dark(#28218c,#1a1654);
   --on-field:#fff;
   --on-accent:light-dark(#fff,#15113f);
@@ -66,7 +66,14 @@ p{max-width:64ch;text-wrap:pretty}
 .pages nav a[aria-current]{font-weight:680;color:var(--accent)}
 
 /* Hero */
-.hero{position:relative;overflow:hidden;background:var(--field);color:var(--on-field)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#23272e;color:#fff}
+.hero img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.hero img.ready{opacity:1}
+/* Darkens the photo, most of all behind the text, so the white text is easy to read on any photo. */
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#0b0e1499,#0b0e1400 110px),linear-gradient(to right,#0b0e14a8 45%,#0b0e1433 90%)}
+.more{position:absolute;right:0;bottom:0;display:flex;align-items:center;min-height:44px;padding-inline:20px;font-size:14px;color:#ffffffc4;text-decoration:none}
+.more:hover,.more:focus-visible{color:#fff;text-decoration:underline}
+.hero h1,.hero p{text-shadow:0 1px 14px #0b0e1480}
 .hero-text{padding-block:clamp(64px,11vw,152px)}
 .hero h1{font-size:clamp(42px,8vw,104px)}
 .hero p{margin-top:20px;font-size:clamp(19px,1.7vw,23px);line-height:1.45;max-width:44ch}
@@ -92,8 +99,18 @@ p{max-width:64ch;text-wrap:pretty}
 .facts dd{font-size:19px;font-weight:620;overflow-wrap:break-word}
 
 /* Skills */
+/* The skills area is a drop-down: its whole gray bar opens and closes it. */
+.band:has(>.wrap>.drop){padding-block:0;overflow:clip}
+.drop summary{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:clamp(22px,2.6vw,34px);cursor:pointer;list-style:none}
+.drop summary::-webkit-details-marker{display:none}
+.drop summary::after{content:"";position:absolute;inset:0 -50vw}   /* out to the edges of the screen */
+.drop summary svg{flex:none;width:32px;height:32px;color:var(--accent)}
+.drop summary:hover h2{color:var(--accent)}
+.drop[open] summary svg{transform:rotate(180deg)}
+.drop[open]{padding-bottom:clamp(56px,8vw,112px)}
+.drop .hint{margin-top:0}
 .hint{margin-top:14px;color:var(--soft)}
-.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(28px,4vw,64px);margin-top:44px}
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(28px,4vw,64px);margin-top:32px}
 .skills li{border-top:1px solid var(--line)}
 .skills ul{margin-top:18px;border-bottom:1px solid var(--line)}
 .skill{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;min-height:52px;padding:12px 0;font-size:19px;color:var(--ink);text-decoration:none}
@@ -259,6 +276,7 @@ figcaption{margin-top:8px;font-size:15px;color:var(--soft)}
   .sections a{padding-inline:8px}
   .theme{margin-right:-10px}
 }
+@media(max-width:900px){.hero::before{background:linear-gradient(to top,#0b0e1466,#0b0e1400 90px),#0b0e14a3}}
 @media(max-width:600px){
   .brand{font-size:16px}
   .pages summary{padding-inline:8px;gap:4px}
@@ -270,6 +288,6 @@ figcaption{margin-top:8px;font-size:15px;color:var(--soft)}
   .entry .photo{order:-1}
 }
 @media(max-width:350px){.brand{font-size:14px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero img{transition:none}}
 @media print{.behind,.close{display:none}.panel{position:static;width:auto;max-height:none;box-shadow:none}}
 @media print{.top,.filter,.count,.copy{display:none}}

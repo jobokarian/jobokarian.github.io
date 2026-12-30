@@ -22,9 +22,9 @@
 <meta name="theme-color" content="#141418" media="(prefers-color-scheme: dark)">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=2">
-<script src="assets/theme.js?v=2"></script>
-<script src="assets/site.js?v=2" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script src="assets/theme.js?v=3"></script>
+<script src="assets/site.js?v=3" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,7 +68,13 @@
 
 <main id="main">
 
-  <section class="hero">
+  <!-- Each visit shows one of these photos, picked at random. They are file names from assets/photos, without .jpg.
+       Wide scenery works best, with the subject on the right, since the name is on the left. -->
+  <section class="hero" data-photos="
+    a-curving-trail-above-green-trees-and-a-wide-valley
+    a-lifeguard-tower-on-a-wide-sandy-beach
+    a-pelican-flying-low-over-the-ocean
+    waves-breaking-on-a-rocky-shore">
     <div class="wrap">
       <div class="hero-text">
         <h1>Perrin Reynwar</h1>
@@ -76,6 +82,7 @@
         <a class="go" href="#projects">See projects</a>
       </div>
     </div>
+    <a class="more" href="photography.html">See more photos taken by me</a>
   </section>
 
   <section class="band" id="about">
@@ -99,48 +106,51 @@
 
   <section class="band tint" id="skills">
     <div class="wrap">
-      <h2>Skills</h2>
-      <p class="hint">Choose a skill to see where I used it.</p>
-      <!-- Spell each skill as it appears in the project tags. The links and counts are made for you. -->
-      <div class="skills">
-        <div>
-          <h3>CAD &amp; Software</h3>
-          <ul>
-            <li>SolidWorks</li>
-            <li>Onshape</li>
-            <li>Fusion 360</li>
-            <li>MATLAB</li>
-            <li>Excel</li>
-            <li>PTC Creo</li>
-            <li>ANSYS Workbench</li>
-          </ul>
-        </div>
+      <!-- Closed at first. Write <details class="drop" open> to have it start open. -->
+      <details class="drop">
+        <summary><h2>Skills</h2> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <p class="hint">Choose a skill to see where I used it.</p>
+        <!-- Spell each skill as it appears in the project tags. The links and counts are made for you. -->
+        <div class="skills">
+          <div>
+            <h3>CAD &amp; Software</h3>
+            <ul>
+              <li>SolidWorks</li>
+              <li>Onshape</li>
+              <li>Fusion 360</li>
+              <li>MATLAB</li>
+              <li>Excel</li>
+              <li>PTC Creo</li>
+              <li>ANSYS Workbench</li>
+            </ul>
+          </div>
 
-        <div>
-          <h3>Analysis &amp; Practices</h3>
-          <ul>
-            <li>FEA</li>
-            <li>Wind Tunnel Operation</li>
-            <li>DFMA</li>
-            <li>GD&amp;T</li>
-            <li>Engineering Drawings</li>
-          </ul>
-        </div>
+          <div>
+            <h3>Analysis &amp; Practices</h3>
+            <ul>
+              <li>FEA</li>
+              <li>Wind Tunnel Operation</li>
+              <li>DFMA</li>
+              <li>GD&amp;T</li>
+              <li>Engineering Drawings</li>
+            </ul>
+          </div>
 
-        <div>
-          <h3>Manufacturing</h3>
-          <ul>
-            <li>HAAS Mill</li>
-            <li>Waterjet</li>
-            <li>SLA/SLS Printing</li>
-            <li>FDM Printing</li>
-            <li>Sheet Metal</li>
-            <li>Injection Molding</li>
-            <li>General Molding</li>
-          </ul>
-        </div>
+          <div>
+            <h3>Manufacturing</h3>
+            <ul>
+              <li>HAAS Mill</li>
+              <li>Waterjet</li>
+              <li>SLA/SLS Printing</li>
+              <li>FDM Printing</li>
+              <li>Sheet Metal</li>
+              <li>Injection Molding</li>
+              <li>General Molding</li>
+            </ul>
+          </div>
 
-      </div>
+        </div>
+      </details>
     </div>
   </section>
 
