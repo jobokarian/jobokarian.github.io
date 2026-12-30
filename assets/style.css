@@ -38,18 +38,32 @@ p{max-width:64ch;text-wrap:pretty}
 .band{padding-block:clamp(56px,8vw,112px)}
 .tint{background:var(--band)}
 .skip{position:absolute;left:-999px;z-index:9;padding:10px 16px;background:var(--bg)}
+/* For screen readers only. */
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip:focus{left:8px;top:8px}
 
 /* Top bar */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:4px 24px;min-height:60px}
-.brand{margin-right:auto;font-weight:700;font-stretch:112%;color:var(--ink);text-decoration:none}
+.brand{flex:none;white-space:nowrap;font-weight:700;font-stretch:112%;color:var(--ink);text-decoration:none}
 .top nav{display:flex;gap:4px}
 .top nav a{display:flex;align-items:center;min-height:44px;padding-inline:12px;color:var(--ink);text-decoration:none}
 .top nav a:hover{color:var(--accent);text-decoration:underline}
 .theme{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;border-radius:50%}
 .theme:hover{background:var(--band)}
 .theme svg{width:22px;height:22px}
+
+/* Page menu: in the same spot on every page. */
+.pages{position:relative;margin-right:auto}
+.pages summary{display:flex;align-items:center;gap:6px;min-height:44px;padding-inline:12px;border-radius:4px;color:var(--accent);font-weight:620;cursor:pointer;list-style:none}
+.pages summary::-webkit-details-marker{display:none}
+.pages summary:hover{background:var(--band)}
+.pages summary svg{width:18px;height:18px}
+.pages[open] summary svg{transform:rotate(180deg)}
+.pages nav{position:absolute;top:calc(100% + 6px);left:0;display:grid;gap:0;min-width:180px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 28px #0003}
+.pages nav a{border-radius:3px}
+.pages nav a:hover{background:var(--band)}
+.pages nav a[aria-current]{font-weight:680;color:var(--accent)}
 
 /* Hero */
 .hero{position:relative;overflow:hidden;background:var(--field);color:var(--on-field)}
@@ -84,7 +98,7 @@ p{max-width:64ch;text-wrap:pretty}
 .skills ul{margin-top:18px;border-bottom:1px solid var(--line)}
 .skill{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;min-height:52px;padding:12px 0;font-size:19px;color:var(--ink);text-decoration:none}
 .skill small{flex:none;font-size:15px;color:var(--soft)}
-a.skill:hover,a.skill:hover small{color:var(--accent)}
+a.skill:hover,a.skill:hover small,a.skill[aria-current],a.skill[aria-current] small{color:var(--accent)}
 
 /* Projects */
 .filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
@@ -172,20 +186,90 @@ figcaption{margin-top:8px;font-size:15px;color:var(--soft)}
 .copy{min-height:44px;margin-top:28px;padding-inline:18px;border:1px solid var(--accent);border-radius:4px;background:none;color:var(--accent);font-weight:620}
 .copy:hover{background:var(--accent);color:var(--on-accent)}
 
+/* Photography: rows of photos that keep their own shape. --r is a photo's width divided by its height. */
+.page-head{padding-block:clamp(28px,3.5vw,48px)}
+.page-head .lead{margin-top:0}
+.intro{margin-bottom:clamp(32px,4vw,56px);border-bottom:2px solid var(--ink)}
+.intro .lead{font-size:clamp(23px,2.6vw,34px);line-height:1.25;font-stretch:112%}
+.sets{display:grid;gap:clamp(44px,5vw,72px);padding-bottom:clamp(56px,8vw,112px)}
+.set>p{max-width:none;margin-bottom:18px;font-size:19px;font-weight:620}
+.when{font-size:16px;font-weight:400;color:var(--soft);white-space:nowrap}
+.gallery{display:flex;flex-wrap:wrap;gap:20px}
+.gallery::after{content:"";flex:9999 1 0}   /* keeps the last row from stretching */
+.gallery.fitted::after{content:none}   /* assets/photos.js fits every row to the full width */
+.gallery figure{flex:var(--r) 1 calc(var(--r)*320px)}
+.gallery a{position:relative;display:block;overflow:hidden;border-radius:4px;background:var(--photo)}
+.gallery img{width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover}
+/* Camera details: over the photo on hover, and under it once it is open. */
+.gear{position:absolute;inset:auto 0 0;padding:44px 16px 12px;background:linear-gradient(#0000,#000000c7);color:#fff;font-size:15px;line-height:1.4;opacity:0;transition:opacity .15s}
+.gallery a:focus-visible .gear{opacity:1}
+@media(hover:hover){.gallery a:hover .gear{opacity:1}}
+.gallery .photo{aspect-ratio:var(--r)}
+
+/* One photo, large. Always dark, so the photo is the brightest thing. */
+.viewer{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0f0f13;color:#eeeef3;overflow:hidden}
+.viewer[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.viewer img{width:100%;height:100%;object-fit:contain}
+.viewer div{min-height:64px;padding:16px 72px;text-align:center;font-size:16px;line-height:1.45}
+.viewer p{max-width:none}
+.viewer .details{color:#adadb8;font-size:15px}
+.viewer button{position:absolute;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:#0f0f13b3;color:#fff}
+.viewer button:hover{background:#4338ca}
+.viewer :focus-visible{outline-color:#aaa6ff}
+.viewer button svg{width:24px;height:24px}
+.viewer .shut{top:12px;right:12px}
+.viewer .back{left:12px;bottom:8px}
+.viewer .next{right:12px;bottom:8px}
+
+/* Blog */
+.sort{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:12px}
+.sort button{min-height:44px;padding:0;border:0;background:none;font-size:16px;color:var(--soft);text-underline-offset:.35em;text-decoration-thickness:2px}
+.sort button:hover{color:var(--accent)}
+.sort button[aria-pressed=true]{color:var(--accent);font-weight:620;text-decoration-line:underline}
+.entry[hidden]{display:none}
+.none{padding-block:32px;border-top:1px solid var(--line);color:var(--soft)}
+.entries{padding-block:clamp(16px,2.5vw,36px) clamp(56px,8vw,112px)}
+.entry{position:relative;display:grid;gap:20px clamp(28px,4vw,56px);padding-block:32px;border-top:1px solid var(--line)}
+.entry:has(img){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.entry .photo{aspect-ratio:3/2;align-self:start}
+.entry h2{margin-top:4px;font-size:clamp(24px,2.4vw,32px)}
+.entry h2 a{color:var(--ink);text-decoration:none}
+.entry h2 a::after{content:"";position:absolute;inset:0}
+.entry:hover h2 a{color:var(--accent);text-decoration:underline}
+.entry h2+p{margin-top:10px}
+.post{width:min(760px,100% - max(10vw,40px));margin-inline:auto;padding-block:clamp(36px,5vw,72px) clamp(56px,8vw,112px)}
+.post h1{margin-top:6px;font-size:clamp(34px,4.6vw,56px)}
+.post-body{margin-top:36px;font-size:19px}
+.post-body>*+*{margin-top:20px}
+.post-body h2{margin-top:44px;font-size:28px}
+.post-body ul{padding-left:22px;list-style:disc}
+.post-body figure{margin-block:32px}
+.post-body figure img{height:auto;max-height:85vh;width:auto;margin-inline:auto;border-radius:4px}
+.post-body a{overflow-wrap:anywhere}
+
 @media(max-width:860px){
   .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
   .project{grid-template-columns:minmax(0,1fr)}
   .side dl{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:760px){
+  html{scroll-padding-top:116px}
+  .top .wrap{flex-wrap:wrap;gap:4px 0;min-height:0;padding-block:6px 4px}
+  .top .sections{order:3;justify-content:space-between;margin-inline:-8px;width:calc(100% + 16px)}
+  .sections a{padding-inline:8px}
+  .theme{margin-right:-10px}
+}
 @media(max-width:600px){
-  html{scroll-padding-top:112px}
-  .top .wrap{flex-wrap:wrap;padding-top:6px}
-  .top nav{order:3;width:100%;justify-content:space-between;margin-inline:-8px;width:calc(100% + 16px)}
-  .top nav a{padding-inline:8px}
+  .brand{font-size:16px}
+  .pages summary{padding-inline:8px;gap:4px}
   .about,.skills,.cards,.group-head{grid-template-columns:minmax(0,1fr)}
   .about .photo{aspect-ratio:1}
   .pair{grid-template-columns:minmax(0,1fr)}
+  .gallery figure{flex-basis:100%}
+  .entry:has(img){grid-template-columns:minmax(0,1fr)}
+  .entry .photo{order:-1}
 }
+@media(max-width:350px){.brand{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.behind,.close{display:none}.panel{position:static;width:auto;max-height:none;box-shadow:none}}
 @media print{.top,.filter,.count,.copy{display:none}}

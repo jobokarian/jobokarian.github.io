@@ -23,6 +23,18 @@
     label();
   }
 
+  // ---- Page menu ----
+  // The menu opens by itself; this closes it on Escape or a click elsewhere.
+  const pages = document.querySelector('.pages');
+  if (pages) {
+    document.addEventListener('click', event => { if (!pages.contains(event.target)) pages.open = false; });
+    pages.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !pages.open) return;
+      pages.open = false;
+      pages.querySelector('summary').focus();
+    });
+  }
+
   // ---- Skills and tags ----
   // A skill is identified by its text, so a tag must be spelled the same everywhere.
   const slug = text => text.trim().toLowerCase()
@@ -38,7 +50,7 @@
 
   // Tags in a project panel lead back to the filtered list; its button copies the project's own address.
   const fillPanel = (panel, page) => {
-    panel.querySelectorAll('.tags li').forEach(item => linkTo(item, '../index.html'));
+    panel.querySelectorAll('.tags li:not(:has(a))').forEach(item => linkTo(item, '../index.html'));
     // YouTube refuses to play in a page opened from disk, so only the link stays there.
     if (location.protocol === 'file:') panel.querySelector('.video')?.remove();
     const copy = panel.querySelector('.copy');
@@ -54,12 +66,17 @@
 
   const cards = [...document.querySelectorAll('.card')];
   if (!cards.length) {
-    // A project page opened by its own address.
+    // Not the main page. A project page opened by its own address:
     const panel = document.querySelector('.panel');
-    const close = () => { location.href = panel.querySelector('.close').href; };
-    fillPanel(panel, document);
-    addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-    document.addEventListener('click', event => { if (!panel.contains(event.target)) close(); });
+    if (panel) {
+      const close = () => { location.href = panel.querySelector('.close').href; };
+      fillPanel(panel, document);
+      addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+      document.addEventListener('click', event => { if (!panel.contains(event.target)) close(); });
+    }
+    // A blog post has only the copy-link button. Its tags are links already.
+    const post = document.querySelector('.post');
+    if (post) fillPanel(post, document);
   } else {
     const names = new Map();   // slug -> skill name, in the order of the skills section
     const skillItems = [...document.querySelectorAll('.skills li')];
@@ -79,45 +96,55 @@
       button.type = 'button';
       button.dataset.skill = id;
       button.textContent = name;
-      button.addEventListener('click', () => choose(id));
+      button.addEventListener('click', () => { if (id) toggle(id); else choose([]); });
       filter.append(button);
     };
     makeButton('', 'All');
     names.forEach((name, id) => makeButton(id, name));
 
-    const show = id => {
-      const active = names.has(id) ? id : '';
+    // Any number of skills can be chosen. An entry shows if it has at least one of them.
+    let chosen = [];
+    const show = ids => {
+      chosen = [...names.keys()].filter(id => ids.includes(id));
+      const active = chosen.length > 0;
       let shown = 0;
       for (const card of cards) {
-        card.hidden = Boolean(active) && !cardSkills.get(card).includes(active);
+        card.hidden = active && !cardSkills.get(card).some(id => chosen.includes(id));
         if (!card.hidden) shown++;
       }
       for (const group of document.querySelectorAll('.group')) {
         // A group with no entries yet shows only while no skill is chosen.
-        group.hidden = group.querySelector('.card') ? !group.querySelector('.card:not([hidden])') : Boolean(active);
+        group.hidden = group.querySelector('.card') ? !group.querySelector('.card:not([hidden])') : active;
       }
-      for (const button of filter.children) button.setAttribute('aria-pressed', button.dataset.skill === active);
-      for (const link of document.querySelectorAll('.tags a')) {
-        if (slug(link.textContent) === active) link.setAttribute('aria-current', 'true');
+      for (const button of filter.children) {
+        const id = button.dataset.skill;
+        button.setAttribute('aria-pressed', id ? chosen.includes(id) : !active);
+      }
+      for (const link of document.querySelectorAll('.tags a, a.skill')) {
+        if (chosen.includes(slug(link.dataset.name || link.textContent))) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       }
       count.textContent = active
-        ? `Showing ${shown} of ${cards.length}, tagged ${names.get(active)}`
+        ? `Showing ${shown} of ${cards.length}, tagged ${chosen.map(id => names.get(id)).join(', ').replace(/, (?=[^,]*$)/, ' or ')}`
         : `Showing all ${cards.length}`;
     };
     // Keeps the choice in the address, so a filtered list can be shared too.
-    const choose = id => {
+    const choose = ids => {
       const url = new URL(location.href);
-      if (id) url.searchParams.set('skill', id); else url.searchParams.delete('skill');
+      url.searchParams.delete('skill');
+      for (const id of ids) url.searchParams.append('skill', id);
       url.hash = 'projects';
       try { history.replaceState(null, '', url); } catch {}
-      show(id);
+      show(ids);
     };
+    // Choosing a skill again takes it off.
+    const toggle = id => choose(chosen.includes(id) ? chosen.filter(other => other !== id) : [...chosen, id]);
     const wire = link => link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;   // allow "open in new tab"
       event.preventDefault();
-      choose(slug(link.dataset.name || link.textContent));
-      document.getElementById('projects').scrollIntoView();
+      const id = slug(link.dataset.name || link.textContent);
+      toggle(id);
+      if (chosen.includes(id)) document.getElementById('projects').scrollIntoView();
     });
 
     document.querySelectorAll('.tags li').forEach(item => wire(linkTo(item, 'index.html')));
@@ -133,7 +160,7 @@
       link.append(small);
       wire(link);
     }
-    show(new URLSearchParams(location.search).get('skill') || '');
+    show(new URLSearchParams(location.search).getAll('skill'));
 
     // ---- Project panels ----
     // A card opens its project page as a panel over this page, and the address changes to
@@ -200,8 +227,8 @@
       event.preventDefault();             // a skill or a group on the page behind
       const skill = url.searchParams.get('skill');
       close(() => {
-        if (skill) choose(skill);
-        else if (document.querySelector(url.hash)?.hidden) choose('');
+        if (skill) choose([skill]);
+        else if (document.querySelector(url.hash)?.hidden) choose([]);
         document.querySelector(url.hash)?.scrollIntoView();
       });
     });
