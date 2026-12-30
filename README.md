@@ -1,8 +1,6 @@
 # jobokarian.github.io
 Personal portfolio page.
 
-Plain HTML, CSS and JavaScript. There is no build step: open `index.html` in a browser to preview it.
-
 ## Editing
 
 - The main page is `index.html`. Each project or job has its own page in `projects/`, shown as a panel over the main page. Its close button points at its group.
