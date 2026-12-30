@@ -118,11 +118,13 @@ p{max-width:64ch;text-wrap:pretty}
 a.skill:hover,a.skill:hover small,a.skill[aria-current],a.skill[aria-current] small{color:var(--accent)}
 
 /* Projects */
-.filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
-.filter button{min-height:44px;padding-inline:16px;border:1px solid var(--line);border-radius:4px;background:none}
-.filter button:hover{border-color:var(--accent)}
-.filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:620}
-.count{margin-top:16px;font-size:15px;color:var(--soft)}
+.filter{display:flex;flex-wrap:wrap;gap:7px;margin-top:24px}
+.filter button{position:relative;min-height:30px;padding-inline:10px;border:1px solid var(--line);border-radius:4px;background:none;font-size:14px;color:var(--soft)}
+.filter button:hover{border-color:var(--soft);color:var(--ink)}
+.filter button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,var(--bg));border-color:color-mix(in srgb,var(--accent) 50%,var(--bg));color:light-dark(var(--accent),#c3c0ee)}
+/* On touch screens the buttons sit further apart, and each one can be tapped a little outside its edge. */
+@media(pointer:coarse){.filter{gap:12px 8px}.filter button{min-height:32px}.filter button::after{content:"";position:absolute;inset:-7px -4px}}
+.count{margin-top:14px;font-size:14px;color:var(--soft)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px clamp(28px,4vw,56px);margin-top:28px}
 .group{margin-top:clamp(44px,5vw,72px);padding-top:28px;border-top:2px solid var(--ink)}
 .count+.group{margin-top:28px}
